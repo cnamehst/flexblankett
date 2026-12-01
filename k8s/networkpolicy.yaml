@@ -47,6 +47,32 @@ spec:
         - port: 5000
           protocol: TCP
 ---
+# In: certificate renewal. cert-manager starts a short-lived pod in this
+# namespace that answers the certificate authority's check through Traefik.
+# Without this the certificate for the LAN name cannot be renewed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: acme-solver-ingress-from-traefik
+  namespace: flexblankett
+spec:
+  podSelector:
+    matchLabels:
+      acme.cert-manager.io/http01-solver: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8089
+          protocol: TCP
+---
 # Out: name lookups.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
