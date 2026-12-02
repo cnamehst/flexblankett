@@ -16,14 +16,15 @@ data:
   # must trust the same address (forwardedHeaders.trustedIPs, set by Puppet),
   # otherwise every internet client still looks like jarvis.
   TRUSTED_PROXIES: "192.168.203.9"
-  # All logs go to syslog.cname.se (syslog over UDP), which keeps them; the
-  # container log loses them whenever the pod is replaced.
-  # SYSLOG_TARGET: the audit log (logins, admin changes, API keys) and
-  # everything else the app logs.
-  SYSLOG_TARGET: "syslog.cname.se:514"
-  # gunicorn's own logs (start, worker problems, and the access log) are sent
-  # by gunicorn itself; "--access-logfile -" switches the access log on.
-  GUNICORN_CMD_ARGS: "--log-syslog --log-syslog-to udp://syslog.cname.se:514 --log-syslog-prefix flexblankett --access-logfile -"
+  # All logs go to syslog.cname.se (syslog over TLS, the server verified
+  # against the IPA CA in SYSLOG_CA_FILE, default /etc/ssl/certs/ipa-ca.pem),
+  # which keeps them; the container log loses them whenever the pod is
+  # replaced. That is the audit log (logins, admin changes, API keys),
+  # everything else the app logs, and gunicorn's own logs (start, worker
+  # problems, access log; see gunicorn.conf.py).
+  SYSLOG_TARGET: "tls://syslog.cname.se:6514"
+  # "--access-logfile -" switches the access log on.
+  GUNICORN_CMD_ARGS: "--access-logfile -"
 ---
 apiVersion: v1
 kind: ConfigMap

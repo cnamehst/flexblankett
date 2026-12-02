@@ -171,13 +171,15 @@ reverse proxies in front of Traefik. Traefik must trust the same addresses for
 they all share one rate-limit bucket.
 
 **Logs.** Everything is sent to the syslog server in `SYSLOG_TARGET`
-(ConfigMap `flexblankett-ldap`; here `syslog.cname.se`, UDP 514 = Graylog),
-where it is kept: the audit log, the app's own log lines, and gunicorn's
-start/error/access log (`GUNICORN_CMD_ARGS` in the same ConfigMap). In
-Graylog search for `source:flexblankett` (app and audit; audit lines contain
-`AUDIT`) and `source:gunicorn.flexblankett*` (gunicorn, its own format). The
-same lines are in the container log, which is lost whenever the pod is
-replaced.
+(ConfigMap `flexblankett-ldap`; here `tls://syslog.cname.se:6514` = Graylog,
+syslog over TLS with the server verified against the IPA CA), where it is
+kept: the audit log, the app's own log lines, and gunicorn's
+start/error/access log (`gunicorn.conf.py` puts the same sender on gunicorn's
+loggers). In Graylog search for `source:flexblankett`; audit lines contain
+`AUDIT`, gunicorn's contain `gunicorn.error` or `gunicorn.access`. The same
+lines are in the container log, which is lost whenever the pod is replaced.
+If the log server cannot be reached the app goes on, and says so in the
+container log.
 
 **Audit log.** Lines with a
 timestamp and `AUDIT`, are in the container log, which is lost whenever the

@@ -49,8 +49,9 @@ class Config:
         a.strip() for a in os.environ.get('TRUSTED_PROXIES', '').split(',') if a.strip()
     )
 
-    # host:port of the syslog server (UDP) that keeps the logs: the audit log
-    # and everything else the app logs. Empty: container log only.
+    # The syslog server that keeps the logs (audit log, everything else the app
+    # logs, gunicorn's own): tls://host:port for syslog over TLS, verified
+    # against SYSLOG_CA_FILE, or host:port for plain UDP. Empty: container log only.
     SYSLOG_TARGET = os.environ.get('SYSLOG_TARGET', '')
 
     LDAP_ENABLED = os.environ.get('LDAP_ENABLED', 'false').lower() == 'true'
